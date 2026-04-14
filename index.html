@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Plexville Herald</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap');
+
+  :root {
+    --paper: #f2e6c9;
+    --paper-dark: #e8d5a8;
+    --ink: #2a1a0a;
+    --ink-light: #4a3520;
+    --rule: #8b7355;
+    --accent: #6b4226;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #3a3028;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  .newspaper {
+    background: var(--paper);
+    max-width: 1100px;
+    width: 100%;
+    padding: 30px 40px 50px;
+    box-shadow:
+      0 0 0 1px var(--rule),
+      4px 4px 20px rgba(0,0,0,0.5),
+      inset 0 0 80px rgba(139,115,85,0.15);
+    position: relative;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(139,115,85,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse at 80% 30%, rgba(139,115,85,0.06) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  .masthead { text-align: center; border-bottom: 4px double var(--ink); padding-bottom: 12px; margin-bottom: 6px; position: relative; }
+  .masthead-top { display: flex; justify-content: space-between; align-items: center; font-family: 'Libre Baskerville', serif; font-size: 9px; color: var(--ink-light); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .newspaper-title { font-family: 'UnifrakturMaguntia', cursive; font-size: 72px; color: var(--ink); line-height: 1; letter-spacing: 2px; text-shadow: 1px 1px 0 rgba(139,115,85,0.3); }
+  .masthead-subtitle { font-family: 'Libre Baskerville', serif; font-style: italic; font-size: 11px; color: var(--ink-light); margin-top: 2px; letter-spacing: 1.5px; }
+  .masthead-info { display: flex; justify-content: space-between; align-items: center; font-family: 'Libre Baskerville', serif; font-size: 9px; color: var(--ink-light); margin-top: 8px; border-top: 1px solid var(--rule); padding-top: 5px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .weather-box { position: absolute; top: 8px; right: 0; width: 175px; border: 1px solid var(--rule); padding: 6px 8px; font-family: 'Libre Baskerville', serif; font-size: 8px; color: var(--ink-light); line-height: 1.4; text-align: left; background: rgba(232,213,168,0.4); }
+  .weather-box strong { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 3px; text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 3px; }
+
+  .section-rule { border: none; border-top: 2px solid var(--ink); margin: 8px 0; }
+  .section-rule.thin { border-top: 1px solid var(--rule); }
+
+  .columns { display: grid; gap: 0; }
+  .columns-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .columns-2 { grid-template-columns: 1fr 1fr; }
+  .columns-2-1 { grid-template-columns: 2fr 1fr; }
+  .columns-1-2 { grid-template-columns: 1fr 2fr; }
+  .columns-1-1-2 { grid-template-columns: 1fr 1fr 2fr; }
+
+  .column { padding: 0 14px; border-right: 1px solid var(--rule); }
+  .column:first-child { padding-left: 0; }
+  .column:last-child { border-right: none; padding-right: 0; }
+
+  .headline-banner { text-align: center; padding: 10px 0; }
+  .headline-banner h1 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 38px; color: var(--ink); line-height: 1.05; letter-spacing: -0.5px; text-transform: uppercase; }
+  .headline-banner .subhead { font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; color: var(--ink-light); margin-top: 4px; }
+
+  h2.col-headline { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 20px; color: var(--ink); line-height: 1.1; text-transform: uppercase; margin-bottom: 4px; letter-spacing: -0.3px; }
+  h3.col-subhead { font-family: 'Playfair Display', serif; font-style: italic; font-size: 12px; color: var(--ink-light); margin-bottom: 8px; line-height: 1.3; font-weight: 400; }
+  h3.section-label { font-family: 'Libre Baskerville', serif; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 6px; text-align: center; }
+
+  .col-text { font-family: 'IM Fell English', serif; font-size: 13px; color: var(--ink); line-height: 1.55; text-align: justify; hyphens: auto; }
+  .col-text p { margin-bottom: 8px; }
+  .col-text p:first-of-type::first-letter { font-family: 'Playfair Display', serif; font-size: 42px; float: left; line-height: 0.8; padding-right: 6px; padding-top: 4px; color: var(--ink); font-weight: 900; }
+  .col-text.no-dropcap p:first-of-type::first-letter { font-size: inherit; float: none; padding: 0; line-height: inherit; font-weight: inherit; font-family: inherit; }
+
+  .byline { font-family: 'Libre Baskerville', serif; font-style: italic; font-size: 9px; color: var(--ink-light); margin-bottom: 6px; letter-spacing: 0.5px; }
+
+  .ad-box { border: 2px solid var(--ink); padding: 12px 14px; text-align: center; margin: 10px 0; background: rgba(232,213,168,0.3); }
+  .ad-box h4 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 18px; text-transform: uppercase; color: var(--ink); letter-spacing: 2px; line-height: 1.1; }
+  .ad-box .ad-subtitle { font-family: 'Libre Baskerville', serif; font-style: italic; font-size: 10px; margin: 4px 0; color: var(--ink-light); }
+  .ad-box p { font-family: 'IM Fell English', serif; font-size: 11px; color: var(--ink); line-height: 1.4; }
+  .ad-box .ad-address { font-family: 'Libre Baskerville', serif; font-size: 8px; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 6px; color: var(--ink-light); }
+  .ad-box.fancy { border: 3px double var(--ink); position: relative; }
+  .ad-box.fancy::before { content: '\2726'; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: var(--paper); padding: 0 6px; font-size: 12px; color: var(--accent); }
+
+  .bulletin-board { border: 1px solid var(--rule); padding: 10px 12px; margin: 10px 0; background: rgba(232,213,168,0.25); }
+  .bulletin-board h4 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; margin-bottom: 6px; color: var(--ink); }
+  .bulletin-board ul { font-family: 'IM Fell English', serif; font-size: 11px; color: var(--ink); line-height: 1.6; list-style: none; padding: 0; }
+  .bulletin-board ul li::before { content: '\2014 '; color: var(--accent); }
+
+  .ornament { text-align: center; font-size: 14px; color: var(--accent); margin: 6px 0; letter-spacing: 6px; }
+
+  .quote-block { border-left: 2px solid var(--accent); padding-left: 12px; margin: 10px 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 14px; color: var(--ink-light); line-height: 1.4; }
+
+  .slack-reaction { font-family: 'Libre Baskerville', serif; font-size: 10px; text-align: center; margin: 8px 0; color: var(--ink-light); letter-spacing: 0.5px; }
+
+  .footer-rule { border: none; border-top: 4px double var(--ink); margin-top: 16px; }
+  .footer { display: flex; justify-content: space-between; font-family: 'Libre Baskerville', serif; font-size: 8px; color: var(--ink-light); text-transform: uppercase; letter-spacing: 1px; padding-top: 6px; }
+
+  @media print { body { background: white; padding: 0; } .newspaper { box-shadow: none; max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="newspaper">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="masthead-top">
+      <span>Founded in the Year of Streaming, MMXIX</span>
+      <span>Price: One Plex Pass</span>
+    </div>
+    <div class="newspaper-title">The Plexville Herald</div>
+    <div class="masthead-subtitle">Being a Faithful Chronicle of the Doings &amp; Deliberations of the Good People of Plex</div>
+    <div class="weather-box">
+      <strong>Cycle Conditions</strong>
+      Cycle 53 &mdash; Commenced Apr. 13<br>
+      Outlook: Brisk &amp; industrious<br>
+      AI Confidence Index: 6/10<br>
+      Playwire Winds: Favourable<br>
+      DigiCon Anticipation: Rising
+    </div>
+    <div class="masthead-info">
+      <span>Vol. VII &middot; No. 15</span>
+      <span>Plexville &mdash; Monday, the 14th of April, 2026</span>
+      <span>All the News That Streams to Print</span>
+    </div>
+  </div>
+
+  <!-- BANNER HEADLINE -->
+  <hr class="section-rule">
+  <div class="headline-banner">
+    <h1>Playwire Ascendant: Plex Commits Fully to New Ad Partner</h1>
+    <div class="subhead">Aditude experiment concluded &mdash; Ashley Brewster declares victory as revenue reaches parity &mdash; The Trade Desk lodges fresh complaints</div>
+  </div>
+  <hr class="section-rule">
+
+  <!-- TOP ROW: 3 columns -->
+  <div class="columns columns-3">
+
+    <!-- Column 1: Playwire Story -->
+    <div class="column">
+      <h2 class="col-headline">A New Dawn for Advertising Revenue</h2>
+      <h3 class="col-subhead">Months-long experiment yields decisive result; full migration to commence at once</h3>
+      <div class="byline">From the Advertising Desk</div>
+      <div class="col-text">
+        <p>After what this paper can only describe as a trial of Solomonic patience, the advertising question that has occupied the minds of Plexville&rsquo;s commercial interests has at last been settled. Ashley Brewster, writing in the #stream-team channel with the confidence of one who has spent weeks studying the ledgers, declared: &ldquo;We&rsquo;re ready to commit 100% to Playwire.&rdquo;</p>
+        <p>The experiment, which had run for some weeks comparing the incumbent Aditude against the challenger Playwire, reached its conclusion when revenue figures at last achieved parity&mdash;and on certain days, exceeded the old guard entirely. Mr. Dickey confirmed the variant would be shipped forthwith, and a proper ticket filed for the permanent code changes.</p>
+        <p>Meanwhile, Bruno of the web engineering corps deployed plex.tv v4.0.0, which adds Playwire advertisements to the blog pages&mdash;a quiet but significant expansion of the new partner&rsquo;s territory.</p>
+        <p>Not all parties, however, greeted the news with equanimity. The Trade Desk&rsquo;s Marketplace Quality team sent yet another inquiry about the Playwire relationship. Cory relayed the missive to the #ads-team channel, whereupon Audrey Layman responded with characteristic directness: &ldquo;Can they give us a break! We&rsquo;ve already explained this to them a million times.&rdquo;</p>
+      </div>
+    </div>
+
+    <!-- Column 2: Fire TV + RN Releases -->
+    <div class="column">
+      <h2 class="col-headline">Fire TV React Native Nears Historic 1% Rollout</h2>
+      <h3 class="col-subhead">Schuyler reports final blocking fixes merged; release candidate build underway</h3>
+      <div class="byline">Engineering Correspondent</div>
+      <div class="col-text">
+        <p>In what may prove to be one of the most consequential engineering milestones of this cycle, Schuyler reported to the assembled executive staff that the Fire TV React Native application has merged what are believed to be the last blocking fixes for its inaugural 1% rollout to the general public.</p>
+        <p>&ldquo;We&rsquo;re cutting a new release candidate build now,&rdquo; Schuyler wrote. &ldquo;That build will go through testing by the team, by Test Eng, and by dogfooders.&rdquo; The earliest deployment could arrive as soon as Thursday, though as Ricardo noted, the matter has been &ldquo;minimally discussed so far.&rdquo;</p>
+        <p>Separately, the React Native 2026.7.0 release proceeds apace across other platforms. Ana submitted the iOS build, Blake Dunn confirmed Android approval on the Google Play beta track, and cherry-picks were applied for the EPG category navigation fix and a vexing playback state bug. Paulo has also submitted 2026.8.0 to Amazon&rsquo;s LAT with additional player fixes.</p>
+      </div>
+
+      <div class="ad-box">
+        <h4>Bott Weston&rsquo;s<br>Data Emporium</h4>
+        <div class="ad-subtitle">&ldquo;Ask &amp; Ye Shall Receive Metrics&rdquo;</div>
+        <p>Tired of querying databases by hand like some common roustabout? Simply summon BOTT WESTON in #metrics-feedback and receive comprehensive audience insights delivered with the courtesy of a well-trained butler.</p>
+        <p><em>Now serving: Kids &amp; Family analytics, FAST channel breakdowns, &amp; monetization variance reports!</em></p>
+        <div class="ad-address">Available in all public channels &middot; Inquire at @bott-weston</div>
+      </div>
+    </div>
+
+    <!-- Column 3: Claude Survey -->
+    <div class="column">
+      <h2 class="col-headline">Mechanical Minds: Claude Survey Reveals the Age of the Machine</h2>
+      <h3 class="col-subhead">Seventy per cent of engineering pull requests now bear the mark of artificial intelligence</h3>
+      <div class="byline">Technology &amp; Progress Desk</div>
+      <div class="col-text">
+        <p>Eric, steward of the company&rsquo;s artificial intelligence endeavours, this week released the results of the Claude usage survey, and the figures contained therein may astonish even the most forward-thinking reader. Fully seventy per cent of engineering pull requests now contain at least one line of code authored with Claude&rsquo;s assistance.</p>
+        <p>The survey revealed marked differences between Engineering and the broader company&mdash;differences Eric characterized as &ldquo;mostly to be expected given the current focus.&rdquo; The Claude Team plan was an engineering-led rollout centered on Claude Code, with an initial meeting on agentic engineering and detailed documentation in the ai-agents repository.</p>
+        <p>Eric further encouraged those bumping into limits with standard seats to request upgrades to premium in #claude-feedback, and urged non-engineering staff to experiment freely.</p>
+        <p>Perhaps the most delightful dispatch came from Matthieu, who remarked: &ldquo;Really cool to see my CEO and CTO discuss, create issues and work on them without me interacting with them. But I admit, it&rsquo;s a token burner.&rdquo;</p>
+      </div>
+      <div class="slack-reaction">Slack Reax on Eric&rsquo;s survey post: Widespread engagement across #employee-announcements</div>
+    </div>
+  </div>
+
+  <hr class="section-rule">
+
+  <!-- MIDDLE ROW: 2-1 split -->
+  <div class="columns columns-2-1">
+
+    <!-- Column 1: DigiCon -->
+    <div class="column">
+      <h3 class="section-label">&#10038; Special Dispatch: DigiCon Spring 2026 &#10038;</h3>
+      <h2 class="col-headline">&ldquo;All In!&rdquo; &mdash; DigiCon Spring Preparations Reach Fever Pitch</h2>
+      <h3 class="col-subhead">May 11&ndash;15 gathering takes poker theme; 3D-printed chips offered to the citizenry; shirt designs revealed</h3>
+      <div class="byline">Society &amp; Events Correspondent</div>
+      <div class="col-text">
+        <p>Preparations for DigiCon Spring 2026 have entered their most exuberant phase, and this paper is pleased to report that the theme&mdash;&ldquo;ALL IN&rdquo;&mdash;has captured the imaginations of the assembled citizenry in ways both expected and delightfully eccentric.</p>
+        <p>Alex, who set the channel topic with a flourish, made what must rank among the week&rsquo;s most generous offers: &ldquo;So if you saw the amazing ALL IN theme design for DigiCon and thought to yourself &lsquo;I wish I had some real Plex poker chips&rsquo; and you also have a 3D printer or a friend with a 3D printer well boy oh boy do I have some good news for you!&rdquo; He proceeded to share 3MF and STL files, printed in Bambu Labs Basic PLA in Black and Sunflower Yellow&mdash;&ldquo;very Plex-y,&rdquo; he noted&mdash;at 100% in-fill for a satisfying heft.</p>
+        <p>Meanwhile, the sartorial committee has not been idle. Christa reported that Chill and Jason have produced a DigiCon shirt design that the planning team adores: a &ldquo;Cyber-Engine Heart&rdquo; rendered in comic-book style, featuring fiber-optic cables, server wires, and a glowing Play button as its core valve. The vibe, we are told, is &ldquo;gritty, cyberpunk, and highly energetic.&rdquo;</p>
+        <p>Justina inquired about the schedule being posted in-channel, to which Schuyler pointed toward the All Hands slides. Christa noted the schedule remains a work in progress: &ldquo;Just remember that schedule is a work in progress!&rdquo; she cautioned with a nervous smile.</p>
+      </div>
+    </div>
+
+    <!-- Column 2: Bulletin Board + Ad -->
+    <div class="column">
+      <div class="bulletin-board">
+        <h4>&#9998; Dispatches from the Channels</h4>
+        <ul>
+          <li><strong>Plex Media Server 1.43.1.10576</strong> pushed to the public by drzoidberg33&mdash;on a Friday, no less&mdash;to fix a critical bug preventing some users from starting their servers.</li>
+          <li><strong>Roku Release</strong> submitted last Thursday for certification review; expected to land today, pending Roku&rsquo;s approval, around 10 AM Pacific.</li>
+          <li><strong>Hugo</strong> of the Personal Media team reported a &ldquo;massive migraine&rdquo; and retreated to a dark room, leaving Ricardo to lead the weekly status update and issue triage.</li>
+          <li><strong>Discovery Team</strong> cancelled their Monday meeting&mdash;agenda too light at the start of the cycle, and Frisby is OOO. &ldquo;Let&rsquo;s take the time back,&rdquo; declared G. Paparisteidis.</li>
+          <li><strong>Marek</strong> delivered a demo to the Disco team that was received with high praise: &ldquo;Nailed it!&rdquo; said Paparisteidis, accompanied by enthusiastic applause.</li>
+          <li><strong>Ruuk</strong> is working on &ldquo;Change Artwork&rdquo; functionality for Roku, offering a flex demo of the work.</li>
+        </ul>
+      </div>
+
+      <div class="ad-box fancy">
+        <h4>Folio&rsquo;s Automated<br>Content Almanac</h4>
+        <div class="ad-subtitle">Intelligence Without the Intelligence Gathering</div>
+        <p>Why read dashboards when a tireless mechanical clerk can read them for you? FOLIO delivers daily content roundups &amp; task reports directly to your Slack channel.</p>
+        <p><em>This week&rsquo;s top performer: Escape Plan (+186% WoW).<br>This week&rsquo;s cautionary tale: Scream 7 revenue in &ldquo;active decay.&rdquo;</em></p>
+        <div class="ad-address">#folio-content-roundup &middot; #folio-task-roundup</div>
+      </div>
+
+      <div class="quote-block">
+        &ldquo;Can they give us a break! We&rsquo;ve already explained this to them a million times&hellip;&rdquo;
+        <br><span style="font-size: 11px; font-style: normal;">&mdash; Audrey Layman, on The Trade Desk&rsquo;s latest inquiry</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-rule">
+  <div class="ornament">&#10045; &#10045; &#10045;</div>
+  <hr class="section-rule thin">
+
+  <!-- BOTTOM ROW: 3 columns -->
+  <div class="columns columns-3">
+
+    <!-- Column 1: Gratitude Gazette -->
+    <div class="column">
+      <h3 class="section-label">The Gratitude Gazette</h3>
+      <h2 class="col-headline">Shoutouts &amp; Laurels</h2>
+      <div class="col-text">
+        <p>Audrey Layman extended a &ldquo;massive thank you&rdquo; to Cory, JJ, Ana A, and Nick for their Herculean efforts setting up the Prime Video and Apple TV premium ad campaigns. &ldquo;There were over 50 placements,&rdquo; she wrote, a figure that would make even the most seasoned advertising professional reach for the smelling salts.</p>
+        <p>Matt Dunn offered a &ldquo;quick public thanks&rdquo; to Alex for &ldquo;immediately hopping on some UI changes that will make our users happy,&rdquo; while also tipping his hat to Justina, Chris, and Morgan &ldquo;for always passing on feedback.&rdquo;</p>
+      </div>
+
+      <hr class="section-rule thin">
+
+      <h2 class="col-headline">Paperboi Mends Its Ledgers</h2>
+      <h3 class="col-subhead">Audience list paging bug found and fixed in short order</h3>
+      <div class="col-text no-dropcap">
+        <p>Jake Bodmer, endeavouring to stand up the Alexa Sunsetting campaign in Paperboi, discovered that the audience selector was only displaying approximately 25 lists&mdash;far fewer than existed in the system. Nick Randhawa diagnosed the trouble as a paging issue, confirming that the system was making a single request with no additional fetches when searching. The fix was deployed with admirable speed, and Jake confirmed the missing list appeared.</p>
+      </div>
+    </div>
+
+    <!-- Column 2: Social & Content -->
+    <div class="column">
+      <h3 class="section-label">The Social Broadsheet</h3>
+      <h2 class="col-headline">The Plex Content Engine Churns Ever Onward</h2>
+      <div class="col-text">
+        <p>The social media apparatus continued its remarkable output this week, with automated dispatches to Instagram, TikTok, and YouTube featuring scenes from <em>The Perks of Being a Wallflower</em>, <em>American Psycho</em>, <em>Dream Scenario</em>, <em>Captain Fantastic</em>, and <em>Burnt</em>&mdash;all orchestrated through the Airtable-to-Bundle.social pipeline with clockwork precision.</p>
+        <p>A carousel celebrating Video Game Adaptations also made the rounds, while the Folio content intelligence system flagged <em>Escape Plan</em> as the breakout AVOD title of the week, surging 186% week-over-week. The Easter catalog&mdash;<em>The Notebook</em>, <em>The Ten Commandments</em>&mdash;has entered what Folio termed &ldquo;terminal decay,&rdquo; as the holiday fades from the public mind.</p>
+      </div>
+
+      <hr class="section-rule thin">
+
+      <h2 class="col-headline">Amazon Premium Ads Go Live</h2>
+      <div class="col-text no-dropcap">
+        <p>Cory issued a call for all hands on deck to inspect the new Amazon premium placements: &ldquo;Please check out the Amazon premium placements on desktop or mobile&mdash;13 placements should be live in the US on trending for you, coming soon, and trending trailers.&rdquo; The Prime Video and Apple TV campaigns now span over 50 placements, a testament to the advertising team&rsquo;s industrious efforts.</p>
+      </div>
+    </div>
+
+    <!-- Column 3: Week Ahead + Ad -->
+    <div class="column">
+      <h3 class="section-label">The Week Ahead</h3>
+      <div class="bulletin-board">
+        <h4>&#128197; Calendar of Forthcoming Events</h4>
+        <ul>
+          <li><strong>Mon., Apr. 14</strong> &mdash; Plex All Hands at 10:30 AM Pacific. DigiCon updates and Top of Mind slides expected.</li>
+          <li><strong>Mon., Apr. 14</strong> &mdash; Plex for iOS &amp; Android 2026.7.0 phased release commences, alongside Plex Preview (tvOS).</li>
+          <li><strong>Mon., Apr. 14</strong> &mdash; Roku Release expected (~10 AM PT), pending Roku certification approval.</li>
+          <li><strong>~Thu., Apr. 17</strong> &mdash; Fire TV RN 1% rollout may commence, following RC testing by team, Test Eng, and dogfooders.</li>
+          <li><strong>Tue., Apr. 15</strong> &mdash; Product Engineering Leadership retro call (deck shared by Greta).</li>
+          <li><strong>Sun., Apr. 20</strong> &mdash; Next Plex iOS/Android Beta cut &amp; tvOS Preview Internal Beta cut.</li>
+          <li><strong>Ongoing</strong> &mdash; Cycle 53 underway (Apr. 13 &ndash; May 22). Fresh start for all teams.</li>
+        </ul>
+      </div>
+
+      <div class="ad-box">
+        <h4>Alex&rsquo;s 3D Printing<br>Emporium</h4>
+        <div class="ad-subtitle">&ldquo;Very Plex-y&rdquo;</div>
+        <p>Have you a Bambu Labs printer gathering dust? Put it to noble use! Download Alex&rsquo;s ALL IN poker chip models&mdash;3MF, STL, and component files included. Black and Sunflower Yellow recommended. 100% in-fill for MAXIMUM SATISFACTION.</p>
+        <div class="ad-address">Files available in #digicon-spring-2026</div>
+      </div>
+
+      <div class="quote-block">
+        &ldquo;Really cool to see my CEO and CTO discuss, create issues and work on them without me interacting with them. But I admit, it&rsquo;s a token burner.&rdquo;
+        <br><span style="font-size: 11px; font-style: normal;">&mdash; Matthieu, on the company&rsquo;s AI-assisted workflows</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-rule">
+  <div class="ornament">&#10045; &#10045; &#10045;</div>
+  <hr class="section-rule thin">
+
+  <!-- BOTTOM SECTION: 1-2 split -->
+  <div class="columns columns-1-2">
+
+    <!-- Column 1: Letters / Classifieds -->
+    <div class="column">
+      <h3 class="section-label">Notices &amp; Personals</h3>
+
+      <div class="ad-box fancy">
+        <h4>Claude&rsquo;s<br>Premium Seats</h4>
+        <div class="ad-subtitle">For the Discerning Professional</div>
+        <p>Has your standard seat proven insufficient for your ambitions? Simply inquire in #claude-feedback and receive an UPGRADE to Premium at no additional charge!</p>
+        <p><em>Now featuring: Routines, Auto Mode, &amp; the Plex Marketplace Plugin.</em></p>
+        <div class="ad-address">Run: claude --enable-auto-mode</div>
+      </div>
+
+      <div class="bulletin-board">
+        <h4>Classifieds</h4>
+        <ul>
+          <li><strong>WANTED:</strong> Curious souls willing to test Watch Together on Android TV and Fire TV legacy. Inquire with Asimmons in #who-do-i-talk-to.</li>
+          <li><strong>FOR TRADE:</strong> One Plex media plan Claude skill, lightly used, BigQuery audience research included. Contact ScottW or Brandon Hauser in #premium-ads-stakeholders.</li>
+          <li><strong>LOST:</strong> Dickey&rsquo;s return flight from New Orleans. Delayed indefinitely. Bruno has assumed on-call rotation duties. Godspeed to both.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Column 2: Human Interest / Plex Channel Fun -->
+    <div class="column">
+      <h3 class="section-label">Society Pages &amp; Human Interest</h3>
+      <h2 class="col-headline">The Curious Case of the Plex Pro Installer</h2>
+      <div class="col-text">
+        <p>Asimmons made a discovery that sent ripples through the #plex channel: a website at plex.vincentactual.com advertising what appeared to be professional Plex installation services. &ldquo;Not sure what to make of this,&rdquo; he wrote, to which Matt Dunn replied: &ldquo;Your new side hustle?&rdquo;</p>
+        <p>Chris recalled that Plex once had an actual &ldquo;Plex Pro Installer&rdquo; program where service professionals could offer Plex setup as part of their customer offerings, including the ability to purchase lifetime Plex Pass subscriptions. The programme has since been discontinued, making this new venture all the more curious. Asimmons posed the existential question: &ldquo;Is PMS that difficult to setup that you need someone else to do it for you?&rdquo;</p>
+      </div>
+
+      <hr class="section-rule thin">
+
+      <h2 class="col-headline">Viral Fame Follows Plex Employee</h2>
+      <h3 class="col-subhead">Travel mishap story sweeps Instagram; colleagues bombarded with inquiries</h3>
+      <div class="col-text no-dropcap">
+        <p>A tale of travel misadventure involving a Plex employee has gone viral across social media this week, prompting no small amount of bemusement within the company. Justina reported that the story had reached Instagram, with a friend sending it asking why she&rsquo;d never mentioned &ldquo;this crazy trip.&rdquo; Danni Hemberger received five texts over the weekend from people asking if she was okay. Douwe Bos noted the story was &ldquo;still doing its rounds.&rdquo;</p>
+        <p>Keith, surveying the wreckage with characteristic wit, summed up the external perception: &ldquo;How can you work for those savages?!?!&rdquo; Chris Schuyler recalled that the 2017 PlexCon saw its own share of travel calamity, including hurricanes and an 8.1 earthquake in Mexico City during the event. Plexville, it seems, has a storied history with the travel gods.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <hr class="footer-rule">
+  <div class="footer">
+    <span>The Plexville Herald &middot; Est. MMXIX</span>
+    <span>Published every Monday from the offices of Plex, Inc.</span>
+    <span>April 14, 2026</span>
+  </div>
+
+</div>
+</body>
+</html>
